@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
+import { useFavoriteEntries } from '../../modules/events';
 import { ErrorBoundary, cx } from '../../modules/ui';
 import { APP_NAME } from '../config';
 import styles from './AppLayout.module.css';
@@ -9,6 +10,7 @@ function navLinkClass({ isActive }: { isActive: boolean }) {
 
 export function AppLayout() {
   const { pathname } = useLocation();
+  const favoriteCount = useFavoriteEntries().length;
 
   return (
     <div className={styles.shell}>
@@ -24,6 +26,9 @@ export function AppLayout() {
           <nav aria-label="Principal" className={styles.nav}>
             <NavLink to="/eventos" className={navLinkClass}>
               Eventos
+            </NavLink>
+            <NavLink to="/favoritos" className={navLinkClass}>
+              Favoritos{favoriteCount > 0 ? ` (${favoriteCount})` : ''}
             </NavLink>
             <NavLink to="/sobre" className={navLinkClass}>
               Sobre

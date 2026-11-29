@@ -1,4 +1,4 @@
-export const APP_NAME = 'Cartaz';
+export const APP_NAME = 'Q'+' Ha';
 
 const DEFAULT_EVENTS_URL = 'https://www.nocartaz.pt/events.json';
 

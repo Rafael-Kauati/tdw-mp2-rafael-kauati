@@ -1,4 +1,4 @@
-import { useCallback, useMemo, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   applyFilterPatch,
@@ -17,6 +17,8 @@ import {
   sortEvents,
   todayInLisbon,
   useEventsFeed,
+  useFavoriteEntries,
+  useToggleFavorite,
   type Event,
   type EventFilters,
 } from '../../modules/events';
@@ -32,20 +34,31 @@ function getEventHref(event: Event): string {
 }
 
 /**
- * Listagem. O URL é a fonte de verdade dos filtros, da ordenação e da página:
+ * Listagem. Cada tipo de estado vive no sítio certo:
+ *   - URL → filtros, ordenação e página (links partilháveis);
+ *   - TanStack Query → os dados da API;
+ *   - Zustand → os favoritos (estado do browser, persistido).
  *   URL → parseFilters → filtrar/ordenar/paginar → ecrã
  *   ecrã → updateFilters → serializeFilters → URL
- * Os dados vêm do TanStack Query; nada disto é guardado em useState.
  */
 export function EventosPage() {
   useDocumentTitle('Eventos');
   const [searchParams, setSearchParams] = useSearchParams();
+
+  // Objeto novo a cada parse: o useMemo mantém a mesma referência enquanto o URL não muda.
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
-  const today = useMemo(() => todayInLisbon(), []);
+
+  // Calculado uma única vez na montagem (o inicializador do useState só corre na primeira vez).
+  const [today] = useState(todayInLisbon);
+
   const { data, error, isPending, isError, refetch } = useEventsFeed();
 
-  // ~5700 eventos: filtrar + ordenar + facetas demora alguns milissegundos. Se algum dia pesar,
-  // separar o que depende da página (só paginate) do resto, ou mover para um Web Worker.
+  const favoriteEntries = useFavoriteEntries();
+  const toggleFavorite = useToggleFavorite();
+  const favoriteIds = useMemo(() => new Set(favoriteEntries.map((entry) => entry.id)), [favoriteEntries]);
+
+  // ~5700 eventos: filtrar + ordenar + facetas (medido: ~8 ms). Guardar um favorito re-renderiza
+  // esta página SEM mudar data/filters/today: aí o useMemo evita recalcular tudo.
   const view = useMemo(() => {
     if (!data) return null;
     const matches = sortEvents(filterEvents(data.events, filters, today), filters.sort, today);
@@ -95,7 +108,13 @@ export function EventosPage() {
   } else if (view) {
     content = (
       <>
-        <EventList events={view.page.items} getHref={getEventHref} linkComponent={RouterLink} />
+        <EventList
+          events={view.page.items}
+          getHref={getEventHref}
+          linkComponent={RouterLink}
+          favoriteIds={favoriteIds}
+          onToggleFavorite={toggleFavorite}
+        />
         <Pagination
           page={view.page.page}
           pageCount={view.page.pageCount}

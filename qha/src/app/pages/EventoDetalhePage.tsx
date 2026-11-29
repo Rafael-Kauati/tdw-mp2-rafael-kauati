@@ -1,9 +1,15 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { describeEventsError, EventDetail, useEvent } from '../../modules/events';
+import {
+  describeEventsError,
+  EventDetail,
+  useEvent,
+  useIsFavorite,
+  useToggleFavorite,
+} from '../../modules/events';
 import { EmptyState, ErrorState, Skeleton } from '../../modules/ui';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { readBackTo } from '../navigation';
+import { backLabel, readBackTo } from '../navigation';
 import styles from './EventoDetalhePage.module.css';
 
 function DetalheSkeleton() {
@@ -20,6 +26,9 @@ function DetalheSkeleton() {
 export function EventoDetalhePage() {
   const { id } = useParams();
   const location = useLocation();
+  const isFavorite = useIsFavorite(id ?? '');
+  const toggleFavorite = useToggleFavorite();
+  const backTo = readBackTo(location.state);
   const { data: event, error, isPending, isError, refetch } = useEvent(id);
   useDocumentTitle(event?.title ?? 'Evento');
 
@@ -40,14 +49,16 @@ export function EventoDetalhePage() {
       />
     );
   } else {
-    content = <EventDetail event={event} />;
+    content = (
+      <EventDetail event={event} isFavorite={isFavorite} onToggleFavorite={() => toggleFavorite(event.id)} />
+    );
   }
 
   return (
     <div>
-      {/* Volta à lista tal como estava (filtros e página), se se veio de lá. */}
-      <Link to={readBackTo(location.state)} className={styles.back}>
-        ← Voltar aos eventos
+      {/* Volta à lista ou aos favoritos tal como estavam, se se veio de lá. */}
+      <Link to={backTo} className={styles.back}>
+        ← {backLabel(backTo)}
       </Link>
       {content}
     </div>

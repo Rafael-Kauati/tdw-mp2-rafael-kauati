@@ -1,5 +1,6 @@
 import { Badge } from '../../ui';
 import { genreLabel, type Event } from '../domain';
+import { FavoriteButton } from './FavoriteButton';
 import { formatEventDates, formatPrice } from './format';
 import type { EventLinkComponent, EventLinkProps } from './types';
 import styles from './EventCard.module.css';
@@ -16,10 +17,19 @@ interface EventCardProps {
   event: Event;
   href: string;
   linkComponent?: EventLinkComponent;
+  /** Estado dos favoritos vem de fora (props): o cartão não conhece o store. */
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
 }
 
 /** Cartão de um evento. O cartão inteiro é clicável através do link do título (::after estendido no CSS). */
-export function EventCard({ event, href, linkComponent: Link = PlainLink }: EventCardProps) {
+export function EventCard({
+  event,
+  href,
+  linkComponent: Link = PlainLink,
+  isFavorite = false,
+  onToggleFavorite,
+}: EventCardProps) {
   const price = formatPrice(event.priceMin);
   const place = event.venueName ?? event.concelho;
 
@@ -31,6 +41,12 @@ export function EventCard({ event, href, linkComponent: Link = PlainLink }: Even
         // Plano B para eventos sem imagem: bloco com a inicial, para a grelha não ficar com buracos.
         <div className={styles.placeholder} aria-hidden="true">
           {event.title.charAt(0).toUpperCase()}
+        </div>
+      )}
+
+      {onToggleFavorite && (
+        <div className={styles.favorite}>
+          <FavoriteButton title={event.title} pressed={isFavorite} onToggle={onToggleFavorite} />
         </div>
       )}
 

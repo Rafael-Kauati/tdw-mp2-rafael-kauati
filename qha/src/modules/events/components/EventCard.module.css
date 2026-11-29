@@ -35,6 +35,14 @@
   font-weight: 700;
 }
 
+/* Acima do ::after do link (que cobre o cartão todo), para o clique no coração não abrir o evento. */
+.favorite {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 2;
+}
+
 .body {
   display: grid;
   align-content: start;

@@ -17,3 +17,5 @@ export type { EventFilters, FacetOption, Facets, SortKey, WhenKey } from './filt
 export { applyFilterPatch, parseFilters, serializeFilters } from './searchParams';
 export { paginate } from './paginate';
 export type { Page } from './paginate';
+export { isFavorite, resolveFavorites, sanitizeFavorites, toggleFavorite } from './favorites';
+export type { FavoriteEntry } from './favorites';

@@ -1,14 +1,17 @@
-import { Badge } from '../../ui';
+import { Badge, Button } from '../../ui';
 import { genreLabel, type Event } from '../domain';
 import { formatEventDates, formatPrice } from './format';
 import styles from './EventDetail.module.css';
 
 interface EventDetailProps {
   event: Event;
+  isFavorite?: boolean;
+  /** Se não for passado, o botão de favorito não aparece. */
+  onToggleFavorite?: () => void;
 }
 
 /** Apresentação do detalhe de um evento. Só recebe dados por props: sem router nem fetch. */
-export function EventDetail({ event }: EventDetailProps) {
+export function EventDetail({ event, isFavorite = false, onToggleFavorite }: EventDetailProps) {
   const price = formatPrice(event.priceMin);
   const place = [event.venueName, event.concelho, event.distrito].filter(Boolean).join(' · ');
 
@@ -21,6 +24,14 @@ export function EventDetail({ event }: EventDetailProps) {
 
       <h1 className={styles.title}>{event.title}</h1>
       {event.pitch && <p className={styles.pitch}>{event.pitch}</p>}
+
+      {onToggleFavorite && (
+        <div>
+          <Button variant="secondary" aria-pressed={isFavorite} onClick={onToggleFavorite}>
+            {isFavorite ? '♥ Guardado nos favoritos' : '♡ Guardar nos favoritos'}
+          </Button>
+        </div>
+      )}
 
       {event.imageUrl && (
         <img className={styles.image} src={event.imageUrl} alt="" loading="lazy" />

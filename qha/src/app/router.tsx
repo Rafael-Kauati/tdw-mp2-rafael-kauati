@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppLayout } from './layout/AppLayout';
 import { EventoDetalhePage } from './pages/EventoDetalhePage';
 import { EventosPage } from './pages/EventosPage';
+import { FavoritosPage } from './pages/FavoritosPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 import { SobrePage } from './pages/SobrePage';
@@ -15,6 +16,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="/eventos" replace /> },
       { path: 'eventos', element: <EventosPage /> },
       { path: 'eventos/:id', element: <EventoDetalhePage /> },
+      { path: 'favoritos', element: <FavoritosPage /> },
       { path: 'sobre', element: <SobrePage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

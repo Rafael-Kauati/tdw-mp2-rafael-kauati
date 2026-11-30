@@ -1,6 +1,6 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { Event, EventsFeed } from '../domain';
-import { isRetryableEventsError } from './errors';
+import { autoRetryInterval, isRetryableEventsError } from './errors';
 import type { EventsRepository } from './eventsRepository';
 import { useEventsRepository } from './repositoryContext';
 
@@ -27,8 +27,18 @@ export function eventsFeedQueryOptions(repository: EventsRepository) {
     staleTime: TEN_MINUTES,
     gcTime: ONE_HOUR,
     refetchOnWindowFocus: false, // evita re-descarregar o ficheiro grande ao trocar de separador
+    // Por defeito, offline a query fica "em pausa" (sem erro) e a página mostra
+    // "a carregar" para sempre. Com 'always' o pedido é tentado, falha com
+    // EventsNetworkError e a página mostra o estado de erro. Ao voltar a rede,
+    // o refetchOnReconnect (ativo por defeito) volta a tentar sozinho.
+    networkMode: 'always',
     retry: (failureCount, error) =>
       failureCount < MAX_RETRIES && isRetryableEventsError(error),
+    // O `retry` acima esgota-se em ~3 s e deixa a query em erro. Enquanto estiver em erro TEMPORÁRIO,
+    // tenta de novo a cada 10 s (só com o separador visível): a página recupera sozinha quando a
+    // rede volta, sem depender do evento "online" do browser nem de o utilizador carregar no botão.
+    refetchInterval: (query) =>
+      query.state.status === 'error' ? autoRetryInterval(query.state.error) : false,
   });
 }
 

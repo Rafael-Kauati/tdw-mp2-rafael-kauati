@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { InvalidFeedError } from "../domain";
 import {
+  AUTO_RETRY_INTERVAL_MS,
+  autoRetryInterval,
   describeEventsError,
   EventsHttpError,
   EventsNetworkError,
@@ -27,5 +29,18 @@ describe("describeEventsError", () => {
     expect(describeEventsError(new EventsHttpError(500)).description).toContain("500");
     expect(describeEventsError(new InvalidFeedError("x")).title).toBe("Dados inesperados");
     expect(describeEventsError(new Error("?")).title).toBe("Algo correu mal");
+  });
+});
+
+describe("autoRetryInterval", () => {
+  it("falhas temporárias voltam a tentar ao fim do intervalo", () => {
+    expect(autoRetryInterval(new EventsNetworkError())).toBe(AUTO_RETRY_INTERVAL_MS);
+    expect(autoRetryInterval(new EventsHttpError(503))).toBe(AUTO_RETRY_INTERVAL_MS);
+  });
+
+  it("erros que repetir não resolve não geram novas tentativas", () => {
+    expect(autoRetryInterval(new EventsHttpError(404))).toBe(false);
+    expect(autoRetryInterval(new InvalidFeedError("x"))).toBe(false);
+    expect(autoRetryInterval(null)).toBe(false);
   });
 });

@@ -28,6 +28,17 @@ export function isRetryableEventsError(error: unknown): boolean {
   return false;
 }
 
+/** Intervalo entre tentativas automáticas enquanto a página mostra um erro temporário. */
+export const AUTO_RETRY_INTERVAL_MS = 10_000;
+
+/**
+ * Quanto esperar até voltar a tentar sozinho depois de uma falha. `false` = não tentar:
+ * dados inválidos ou um 404 não se resolvem repetindo o pedido (só gastariam rede).
+ */
+export function autoRetryInterval(error: unknown): number | false {
+  return isRetryableEventsError(error) ? AUTO_RETRY_INTERVAL_MS : false;
+}
+
 export interface EventsErrorMessage {
   title: string;
   description: string;

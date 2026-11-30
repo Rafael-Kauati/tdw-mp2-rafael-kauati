@@ -1,13 +1,7 @@
-import type { ReactNode } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import {
-  describeEventsError,
-  EventDetail,
-  useEvent,
-  useIsFavorite,
-  useToggleFavorite,
-} from '../../modules/events';
-import { EmptyState, ErrorState, Skeleton } from '../../modules/ui';
+import { EventDetail, useEvent, useIsFavorite, useToggleFavorite } from '../../modules/events';
+import { EmptyState, Skeleton } from '../../modules/ui';
+import { QueryState } from '../components/QueryState';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { backLabel, readBackTo } from '../navigation';
 import styles from './EventoDetalhePage.module.css';
@@ -29,30 +23,8 @@ export function EventoDetalhePage() {
   const isFavorite = useIsFavorite(id ?? '');
   const toggleFavorite = useToggleFavorite();
   const backTo = readBackTo(location.state);
-  const { data: event, error, isPending, isError, refetch } = useEvent(id);
-  useDocumentTitle(event?.title ?? 'Evento');
-
-  let content: ReactNode;
-  if (isPending) {
-    content = <DetalheSkeleton />;
-  } else if (isError) {
-    const message = describeEventsError(error);
-    content = (
-      <ErrorState title={message.title} description={message.description} onRetry={() => void refetch()} />
-    );
-  } else if (event === null) {
-    content = (
-      <EmptyState
-        title="Evento não encontrado"
-        description="Este evento pode já não existir ou o link estar incorreto."
-        action={<Link to="/eventos">Ver todos os eventos</Link>}
-      />
-    );
-  } else {
-    content = (
-      <EventDetail event={event} isFavorite={isFavorite} onToggleFavorite={() => toggleFavorite(event.id)} />
-    );
-  }
+  const query = useEvent(id);
+  useDocumentTitle(query.data?.title ?? 'Evento');
 
   return (
     <div>
@@ -60,7 +32,21 @@ export function EventoDetalhePage() {
       <Link to={backTo} className={styles.back}>
         ← {backLabel(backTo)}
       </Link>
-      {content}
+
+      <QueryState query={query} skeleton={<DetalheSkeleton />}>
+        {(event) =>
+          // `null` = a lista carregou mas este id não existe.
+          event === null ? (
+            <EmptyState
+              title="Evento não encontrado"
+              description="Este evento pode já não existir ou o link estar incorreto."
+              action={<Link to="/eventos">Ver todos os eventos</Link>}
+            />
+          ) : (
+            <EventDetail event={event} isFavorite={isFavorite} onToggleFavorite={() => toggleFavorite(event.id)} />
+          )
+        }
+      </QueryState>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router';
 import { AppLayout } from './layout/AppLayout';
 import { EventoDetalhePage } from './pages/EventoDetalhePage';
 import { EventosPage } from './pages/EventosPage';

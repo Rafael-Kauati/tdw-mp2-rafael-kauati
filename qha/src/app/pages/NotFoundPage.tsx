@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { EmptyState } from '../../modules/ui';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 

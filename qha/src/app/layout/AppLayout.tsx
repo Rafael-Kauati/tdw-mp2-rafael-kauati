@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useFavoriteEntries } from '../../modules/events';
 import { ErrorBoundary, cx } from '../../modules/ui';
 import { APP_NAME } from '../config';

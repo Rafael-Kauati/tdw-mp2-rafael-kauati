@@ -133,7 +133,7 @@ describe("computeFacets", () => {
 
   it("uma opção escolhida sem resultados continua na lista, com 0", () => {
     const facets = computeFacets(events, filters({ distrito: "Faro" }), TODAY);
-    expect(facets.distritos).toContain({ value: "Faro", count: 0 });
+    expect(facets.distritos).toContainEqual({ value: "Faro", count: 0 });
   });
 });
 

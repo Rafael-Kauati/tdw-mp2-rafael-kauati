@@ -1,4 +1,4 @@
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router';
 import { EventDetail, useEvent, useIsFavorite, useToggleFavorite } from '../../modules/events';
 import { EmptyState, Skeleton } from '../../modules/ui';
 import { QueryState } from '../components/QueryState';

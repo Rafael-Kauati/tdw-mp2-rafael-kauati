@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import type { EventLinkProps } from '../../modules/events';
 import type { BackToState } from '../navigation';
 

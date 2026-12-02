@@ -30,3 +30,4 @@ export {
   useRemoveFavorites,
   useToggleFavorite,
 } from './store/useFavorites';
+export type { FavoritesRepository } from './data/favoritesRepository';

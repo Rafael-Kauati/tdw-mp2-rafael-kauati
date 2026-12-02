@@ -5,15 +5,18 @@ import {
   EventListSkeleton,
   resolveFavorites,
   useEventsFeed,
-  useFavoriteEntries,
-  useRemoveFavorites,
-  useToggleFavorite,
   type Event,
   type FavoriteEntry,
 } from '../../modules/events';
 import { Button, EmptyState } from '../../modules/ui';
 import { QueryState } from '../components/QueryState';
 import { RouterLink } from '../components/RouterLink';
+import {
+  describeFavoritesError,
+  useAccountFavoritesQuery,
+  useRemoveFavorites,
+  useToggleFavorite,
+} from '../favorites/useFavorites';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import styles from './FavoritosPage.module.css';
 
@@ -22,15 +25,15 @@ function getEventHref(event: Event): string {
 }
 
 /**
- * Favoritos. Dois estados com origens diferentes, cada um no sítio certo:
- *   - QUAIS são os favoritos (só ids) → store Zustand, persistido no browser;
- *   - os DADOS dos eventos → TanStack Query (a mesma cache da listagem).
- * Sem favoritos nem sequer espera pelos dados.
+ * Favoritos da conta (página protegida: só chega aqui quem tem sessão, ver RequireAuth).
+ * Dois pedidos, cada um com o seu estado de carregamento e de erro:
+ *   - QUAIS são os favoritos (ids, no Firestore) → useAccountFavoritesQuery;
+ *   - os DADOS dos eventos (a API pública)       → useEventsFeed, a mesma cache da listagem.
  */
 export function FavoritosPage() {
   useDocumentTitle('Favoritos');
-  const entries = useFavoriteEntries();
-  const query = useEventsFeed();
+  const favoritesQuery = useAccountFavoritesQuery();
+  const feedQuery = useEventsFeed();
 
   return (
     <section aria-labelledby="favoritos-titulo">
@@ -38,17 +41,21 @@ export function FavoritosPage() {
         Favoritos
       </h1>
 
-      {entries.length === 0 ? (
-        <EmptyState
-          title="Ainda não tens favoritos"
-          description="Carrega no coração de um evento para o guardares aqui."
-          action={<Link to="/eventos">Ver eventos</Link>}
-        />
-      ) : (
-        <QueryState query={query} skeleton={<EventListSkeleton />}>
-          {(feed) => <FavoritesList entries={entries} events={feed.events} />}
-        </QueryState>
-      )}
+      <QueryState query={favoritesQuery} skeleton={<EventListSkeleton />} describeError={describeFavoritesError}>
+        {(entries) =>
+          entries.length === 0 ? (
+            <EmptyState
+              title="Ainda não tens favoritos"
+              description="Carrega no coração de um evento para o guardares aqui."
+              action={<Link to="/eventos">Ver eventos</Link>}
+            />
+          ) : (
+            <QueryState query={feedQuery} skeleton={<EventListSkeleton />}>
+              {(feed) => <FavoritesList entries={entries} events={feed.events} />}
+            </QueryState>
+          )
+        }
+      </QueryState>
     </section>
   );
 }

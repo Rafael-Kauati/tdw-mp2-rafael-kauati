@@ -1,7 +1,8 @@
 import { Link, useLocation, useParams } from 'react-router';
-import { EventDetail, useEvent, useIsFavorite, useToggleFavorite } from '../../modules/events';
+import { EventDetail, useEvent } from '../../modules/events';
 import { EmptyState, Skeleton } from '../../modules/ui';
 import { QueryState } from '../components/QueryState';
+import { useIsFavorite, useToggleFavorite } from '../favorites/useFavorites';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { backLabel, readBackTo } from '../navigation';
 import styles from './EventoDetalhePage.module.css';

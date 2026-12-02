@@ -16,14 +16,13 @@ import {
   sortEvents,
   todayInLisbon,
   useEventsFeed,
-  useFavoriteEntries,
-  useToggleFavorite,
   type Event,
   type EventFilters,
 } from '../../modules/events';
 import { Button, EmptyState } from '../../modules/ui';
 import { QueryState } from '../components/QueryState';
 import { RouterLink } from '../components/RouterLink';
+import { useFavoriteEntries, useToggleFavorite } from '../favorites/useFavorites';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import styles from './EventosPage.module.css';
 

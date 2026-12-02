@@ -23,5 +23,11 @@ describe("safeRedirectPath", () => {
   it("recusa caracteres de controlo que o browser removeria (e que escondem '//')", () => {
     expect(safeRedirectPath("/\t/evil.example", "/x")).toBe("/x");
     expect(safeRedirectPath("/\n/evil.example", "/x")).toBe("/x");
+    expect(safeRedirectPath("/\r/evil.example", "/x")).toBe("/x");
+    expect(safeRedirectPath("/a\u007f", "/x")).toBe("/x");
+  });
+
+  it("não assinala o caminho mais comum (sem caracteres de controlo)", () => {
+    expect(safeRedirectPath("/favoritos?ordem=recentes", "/x")).toBe("/favoritos?ordem=recentes");
   });
 });

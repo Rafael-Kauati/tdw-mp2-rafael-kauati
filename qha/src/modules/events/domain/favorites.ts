@@ -58,3 +58,9 @@ export function resolveFavorites(
   }
   return { events: found, missingIds };
 }
+
+/** Ids guardados no browser que ainda não existem na conta (para juntar no primeiro login, sem duplicados). */
+export function idsToMerge(local: readonly FavoriteEntry[], remote: readonly FavoriteEntry[]): string[] {
+  const known = new Set(remote.map((entry) => entry.id));
+  return local.map((entry) => entry.id).filter((id) => !known.has(id));
+}

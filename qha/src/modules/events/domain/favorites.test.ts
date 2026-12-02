@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeEvent } from "./__fixtures__/eventBuilder";
-import { isFavorite, resolveFavorites, sanitizeFavorites, toggleFavorite } from "./favorites";
+import { idsToMerge, isFavorite, resolveFavorites, sanitizeFavorites, toggleFavorite } from "./favorites";
 
 describe("toggleFavorite", () => {
   it("acrescenta com o instante dado", () => {
@@ -73,5 +73,22 @@ describe("resolveFavorites", () => {
 
   it("sem favoritos, resultado vazio", () => {
     expect(resolveFavorites([], [a])).toEqual({ events: [], missingIds: [] });
+  });
+});
+
+describe("idsToMerge", () => {
+  const local = [{ id: "a", addedAt: 1 }, { id: "b", addedAt: 2 }, { id: "c", addedAt: 3 }];
+
+  it("devolve só os ids que a conta ainda não tem", () => {
+    expect(idsToMerge(local, [{ id: "b", addedAt: 9 }])).toEqual(["a", "c"]);
+  });
+
+  it("conta vazia recebe todos; nada local não junta nada", () => {
+    expect(idsToMerge(local, [])).toEqual(["a", "b", "c"]);
+    expect(idsToMerge([], [{ id: "b", addedAt: 9 }])).toEqual([]);
+  });
+
+  it("se a conta já tem tudo, não há nada a juntar", () => {
+    expect(idsToMerge(local, local)).toEqual([]);
   });
 });

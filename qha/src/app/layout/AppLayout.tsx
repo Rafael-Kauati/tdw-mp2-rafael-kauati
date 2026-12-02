@@ -1,7 +1,9 @@
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
-import { useFavoriteEntries } from '../../modules/events';
-import { ErrorBoundary, cx } from '../../modules/ui';
+import { useAuth } from '../../modules/auth';
+import { Button, ErrorBoundary, cx } from '../../modules/ui';
+import { useSignOut } from '../auth/useSignOut';
 import { APP_NAME } from '../config';
+import { useFavoriteEntries } from '../favorites/useFavorites';
 import styles from './AppLayout.module.css';
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
@@ -11,6 +13,8 @@ function navLinkClass({ isActive }: { isActive: boolean }) {
 export function AppLayout() {
   const { pathname } = useLocation();
   const favoriteCount = useFavoriteEntries().length;
+  const { status, user } = useAuth();
+  const signOut = useSignOut();
 
   return (
     <div className={styles.shell}>
@@ -33,6 +37,21 @@ export function AppLayout() {
             <NavLink to="/sobre" className={navLinkClass}>
               Sobre
             </NavLink>
+            {status === 'anonymous' && (
+              <NavLink to="/entrar" className={navLinkClass}>
+                Entrar
+              </NavLink>
+            )}
+            {status === 'authenticated' && (
+              <>
+                <span className={styles.user} title={user?.email ?? undefined}>
+                  {user?.email}
+                </span>
+                <Button variant="ghost" onClick={() => void signOut()}>
+                  Sair
+                </Button>
+              </>
+            )}
           </nav>
         </div>
       </header>

@@ -1,6 +1,7 @@
+import { Suspense } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useAuth } from '../../modules/auth';
-import { Button, ErrorBoundary, cx } from '../../modules/ui';
+import { Button, ErrorBoundary, PageFallback, cx } from '../../modules/ui';
 import { useSignOut } from '../auth/useSignOut';
 import { APP_NAME } from '../config';
 import { useFavoriteEntries } from '../favorites/useFavorites';
@@ -57,9 +58,14 @@ export function AppLayout() {
       </header>
 
       <main id="conteudo" className={styles.main}>
-        {/* key = pathname: ao navegar, o boundary recomeça limpo, e o cabeçalho continua visível se uma página falhar */}
-        <ErrorBoundary key={pathname}>
-          <Outlet />
+        {/* resetKeys=[pathname]: ao navegar, o erro de uma página não "cola" à seguinte, e o
+            cabeçalho continua visível se uma página falhar. O Suspense cobre o tempo de download
+            do código de cada página (React.lazy, ver app/lazyPages.tsx); os dados de cada página
+            continuam com o seu próprio esqueleto, via QueryState. */}
+        <ErrorBoundary resetKeys={[pathname]}>
+          <Suspense fallback={<PageFallback />}>
+            <Outlet />
+          </Suspense>
         </ErrorBoundary>
       </main>
 

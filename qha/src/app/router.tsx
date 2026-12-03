@@ -1,13 +1,9 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import { RequireAuth } from './components/RequireAuth';
 import { AppLayout } from './layout/AppLayout';
-import { EntrarPage } from './pages/EntrarPage';
-import { EventoDetalhePage } from './pages/EventoDetalhePage';
-import { EventosPage } from './pages/EventosPage';
-import { FavoritosPage } from './pages/FavoritosPage';
+import { EntrarPage, EventoDetalhePage, EventosPage, FavoritosPage, SobrePage } from './lazyPages';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
-import { SobrePage } from './pages/SobrePage';
 
 export const router = createBrowserRouter([
   {

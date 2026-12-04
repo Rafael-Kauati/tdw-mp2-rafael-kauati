@@ -1,23 +1,14 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import {
-  applyFilterPatch,
-  computeFacets,
-  DEFAULT_FILTERS,
   EventList,
   EventListSkeleton,
   FiltersBar,
-  filterEvents,
   hasActiveFilters,
   Pagination,
-  paginate,
-  parseFilters,
-  serializeFilters,
-  sortEvents,
-  todayInLisbon,
   useEventsFeed,
+  useEventsSearch,
   type Event,
-  type EventFilters,
 } from '../../modules/events';
 import { Button, EmptyState } from '../../modules/ui';
 import { QueryState } from '../components/QueryState';
@@ -25,8 +16,6 @@ import { RouterLink } from '../components/RouterLink';
 import { useFavoriteEntries, useToggleFavorite } from '../favorites/useFavorites';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import styles from './EventosPage.module.css';
-
-const PAGE_SIZE = 24;
 
 function getEventHref(event: Event): string {
   return `/eventos/${encodeURIComponent(event.id)}`;
@@ -51,62 +40,30 @@ export function EventosPage() {
 }
 
 /**
- * Pesquisa e resultados. Cada tipo de estado vive no sítio certo:
- *   - URL → filtros, ordenação e página (links partilháveis);
- *   - TanStack Query → os dados da API (chegam por `events`);
- *   - Zustand → os favoritos (estado do browser, persistido).
- *   URL → parseFilters → filtrar/ordenar/paginar → ecrã
- *   ecrã → updateFilters → serializeFilters → URL
+ * Pesquisa e resultados. A ligação "URL → filtros → resultados → URL" vive em useEventsSearch
+ * (modules/events): esta página só traduz o URLSearchParams do React Router para a forma que o
+ * hook pede, liga os favoritos (Zustand ou conta, ver app/favorites/useFavorites) e desenha o ecrã.
  */
 function EventosResults({ events }: { events: Event[] }) {
   const [searchParams, setSearchParams] = useSearchParams();
-
-  // Objeto novo a cada parse: o useMemo mantém a mesma referência enquanto o URL não muda.
-  const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
-
-  // Calculado uma única vez na montagem (o inicializador do useState só corre na primeira vez).
-  const [today] = useState(todayInLisbon);
+  const { filters, facets, page, updateFilters, resetFilters } = useEventsSearch(events, {
+    params: searchParams,
+    setParams: setSearchParams,
+  });
 
   const favoriteEntries = useFavoriteEntries();
   const toggleFavorite = useToggleFavorite();
   const favoriteIds = useMemo(() => new Set(favoriteEntries.map((entry) => entry.id)), [favoriteEntries]);
 
-  // ~5700 eventos: filtrar + ordenar + facetas (medido: ~8 ms). Guardar um favorito re-renderiza
-  // este componente SEM mudar events/filters/today: aí o useMemo evita recalcular tudo.
-  const view = useMemo(() => {
-    const matches = sortEvents(filterEvents(events, filters, today), filters.sort, today);
-    return {
-      facets: computeFacets(events, filters, today),
-      page: paginate(matches, filters.page, PAGE_SIZE),
-    };
-  }, [events, filters, today]);
-
-  const updateFilters = useCallback(
-    (patch: Partial<EventFilters>) => {
-      const keys = Object.keys(patch);
-      // Escrever na pesquisa substitui a entrada do histórico (senão "voltar" passaria letra a letra).
-      const onlyQuery = keys.length === 1 && keys[0] === 'q';
-      setSearchParams(serializeFilters(applyFilterPatch(filters, patch)), { replace: onlyQuery });
-    },
-    [filters, setSearchParams],
-  );
-
-  // Limpar filtros mantém a ordenação escolhida: ordenar não é filtrar.
-  const resetFilters = useCallback(() => {
-    setSearchParams(serializeFilters({ ...DEFAULT_FILTERS, sort: filters.sort }));
-  }, [filters.sort, setSearchParams]);
-
-  const { total } = view.page;
-
   return (
     <>
-      <FiltersBar filters={filters} facets={view.facets} onChange={updateFilters} onReset={resetFilters} />
+      <FiltersBar filters={filters} facets={facets} onChange={updateFilters} onReset={resetFilters} />
 
       <p role="status" className={styles.summary}>
-        {total} {total === 1 ? 'resultado' : 'resultados'}
+        {page.total} {page.total === 1 ? 'resultado' : 'resultados'}
       </p>
 
-      {total === 0 ? (
+      {page.total === 0 ? (
         <EmptyState
           title="Nenhum evento encontrado"
           description="Experimenta alargar as datas ou remover algum filtro."
@@ -121,17 +78,13 @@ function EventosResults({ events }: { events: Event[] }) {
       ) : (
         <>
           <EventList
-            events={view.page.items}
+            events={page.items}
             getHref={getEventHref}
             linkComponent={RouterLink}
             favoriteIds={favoriteIds}
             onToggleFavorite={toggleFavorite}
           />
-          <Pagination
-            page={view.page.page}
-            pageCount={view.page.pageCount}
-            onPageChange={(page) => updateFilters({ page })}
-          />
+          <Pagination page={page.page} pageCount={page.pageCount} onPageChange={(p) => updateFilters({ page: p })} />
         </>
       )}
     </>

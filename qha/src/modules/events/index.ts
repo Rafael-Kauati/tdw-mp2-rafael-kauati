@@ -31,3 +31,8 @@ export {
   useToggleFavorite,
 } from './store/useFavorites';
 export type { FavoritesRepository } from './data/favoritesRepository';
+export {
+  DEFAULT_EVENTS_PAGE_SIZE,
+  useEventsSearch,
+} from './react/useEventsSearch';
+export type { EventsSearchResult, UseEventsSearchOptions } from './react/useEventsSearch';

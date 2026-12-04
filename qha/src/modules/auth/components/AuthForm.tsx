@@ -13,10 +13,12 @@ interface AuthFormProps {
   error: string | null;
   onSubmit: (credentials: Credentials) => void;
   onToggleMode: () => void;
+  /** Só mostrado ao entrar (não faz sentido ao criar conta, que ainda não tem palavra-passe definida). */
+  onForgotPassword?: () => void;
 }
 
 /** Formulário de entrar / criar conta. Só props: não conhece o fornecedor nem o router. */
-export function AuthForm({ mode, pending, error, onSubmit, onToggleMode }: AuthFormProps) {
+export function AuthForm({ mode, pending, error, onSubmit, onToggleMode, onForgotPassword }: AuthFormProps) {
   const emailId = useId();
   const passwordId = useId();
   const [email, setEmail] = useState('');
@@ -74,6 +76,11 @@ export function AuthForm({ mode, pending, error, onSubmit, onToggleMode }: AuthF
           <p id={`${passwordId}-error`} className={styles.fieldError}>
             {fieldErrors.password}
           </p>
+        )}
+        {!isSignUp && onForgotPassword && (
+          <button type="button" className={styles.forgotLink} onClick={onForgotPassword}>
+            Esqueceste-te da palavra-passe?
+          </button>
         )}
       </div>
 

@@ -13,12 +13,18 @@ describe("AuthError", () => {
 describe("describeAuthError", () => {
   it("cada código tem uma mensagem própria e legível", () => {
     const codes: AuthErrorCode[] = [
-      "invalid-credentials", "email-in-use", "weak-password", "invalid-email",
-      "too-many-requests", "network", "unknown",
+      "invalid-credentials", "wrong-current-password", "email-in-use", "weak-password",
+      "invalid-email", "too-many-requests", "network", "unknown",
     ];
     const messages = codes.map((code) => describeAuthError(new AuthError(code)));
     expect(new Set(messages).size).toBe(codes.length);
     messages.forEach((message) => expect(message.length > 10).toBe(true));
+  });
+
+  it("'wrong-current-password' não se confunde com 'invalid-credentials'", () => {
+    expect(describeAuthError(new AuthError("wrong-current-password"))).not.toBe(
+      describeAuthError(new AuthError("invalid-credentials")),
+    );
   });
 
   it("erros que não são AuthError caem na mensagem genérica", () => {

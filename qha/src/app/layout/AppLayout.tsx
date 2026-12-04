@@ -45,9 +45,9 @@ export function AppLayout() {
             )}
             {status === 'authenticated' && (
               <>
-                <span className={styles.user} title={user?.email ?? undefined}>
-                  {user?.email}
-                </span>
+                <NavLink to="/conta" className={navLinkClass} title={user?.email ?? undefined}>
+                  <span className={styles.user}>{user?.email}</span>
+                </NavLink>
                 <Button variant="ghost" onClick={() => void signOut()}>
                   Sair
                 </Button>

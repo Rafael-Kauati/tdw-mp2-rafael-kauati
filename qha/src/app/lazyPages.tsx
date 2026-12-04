@@ -16,3 +16,7 @@ export const EventoDetalhePage = lazy(() =>
 export const FavoritosPage = lazy(() => import('./pages/FavoritosPage').then((m) => ({ default: m.FavoritosPage })));
 export const EntrarPage = lazy(() => import('./pages/EntrarPage').then((m) => ({ default: m.EntrarPage })));
 export const SobrePage = lazy(() => import('./pages/SobrePage').then((m) => ({ default: m.SobrePage })));
+export const ContaPage = lazy(() => import('./pages/ContaPage').then((m) => ({ default: m.ContaPage })));
+export const ContaPasswordPage = lazy(() =>
+  import('./pages/ContaPasswordPage').then((m) => ({ default: m.ContaPasswordPage })),
+);

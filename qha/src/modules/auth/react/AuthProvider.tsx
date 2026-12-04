@@ -44,6 +44,9 @@ export function AuthProvider({ repository, children }: AuthProviderProps) {
         await repository.signOut();
         setSession(toSession(null));
       },
+      // Não alteram a sessão (o utilizador continua o mesmo): delegam diretamente no repositório.
+      sendPasswordReset: repository.sendPasswordReset,
+      changePassword: repository.changePassword,
     }),
     [session, repository],
   );

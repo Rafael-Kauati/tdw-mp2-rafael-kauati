@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router';
 import {
   AuthForm,
   describeAuthError,
+  ResetPasswordForm,
   safeRedirectPath,
   useAuth,
   type AuthMode,
@@ -12,17 +13,25 @@ import { useMergeLocalFavorites } from '../favorites/useFavorites';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import styles from './EntrarPage.module.css';
 
+type View = AuthMode | 'reset';
+
 export function EntrarPage() {
   useDocumentTitle('Entrar');
-  const { status, signIn, signUp } = useAuth();
+  const { status, signIn, signUp, sendPasswordReset } = useAuth();
   const location = useLocation();
   const mergeLocalFavorites = useMergeLocalFavorites();
-  const [mode, setMode] = useState<AuthMode>('signIn');
+
+  const [view, setView] = useState<View>('signIn');
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  // De onde veio (ex.: /favoritos). Vem do histórico, por isso só se aceitam caminhos internos.
-  const from = safeRedirectPath((location.state as { from?: unknown } | null)?.from, '/favoritos');
+  const [resetSent, setResetSent] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [resetPending, setResetPending] = useState(false);
+
+  // De onde veio (ex.: /favoritos, /conta). Vem do histórico, por isso só se aceitam caminhos
+  // internos. Sem esse estado (login direto em /entrar, sem ter sido redirecionado), vai para /eventos.
+  const from = safeRedirectPath((location.state as { from?: unknown } | null)?.from, '/eventos');
 
   if (status === 'loading') return <p role="status">A verificar a sessão…</p>;
   if (status === 'authenticated') return <Navigate to={from} replace />;
@@ -31,7 +40,7 @@ export function EntrarPage() {
     setPending(true);
     setError(null);
     try {
-      const user = await (mode === 'signUp' ? signUp : signIn)(credentials);
+      const user = await (view === 'signUp' ? signUp : signIn)(credentials);
       // Juntar os favoritos do browser à conta nunca pode impedir o login.
       await mergeLocalFavorites(user.uid).catch((mergeError: unknown) => {
         console.warn('Não foi possível juntar os favoritos locais à conta:', mergeError);
@@ -43,27 +52,59 @@ export function EntrarPage() {
     }
   }
 
+  async function handleResetSubmit(email: string) {
+    setResetPending(true);
+    setResetError(null);
+    try {
+      await sendPasswordReset(email);
+      setResetSent(true);
+    } catch (authError) {
+      setResetError(describeAuthError(authError));
+    } finally {
+      setResetPending(false);
+    }
+  }
+
+  function backToSignIn() {
+    setView('signIn');
+    setResetSent(false);
+    setResetError(null);
+  }
+
   return (
     <section aria-labelledby="entrar-titulo">
       <h1 id="entrar-titulo" className={styles.heading}>
-        {mode === 'signUp' ? 'Criar conta' : 'Entrar'}
+        {view === 'signUp' ? 'Criar conta' : view === 'reset' ? 'Recuperar palavra-passe' : 'Entrar'}
       </h1>
-      <p className={styles.intro}>
-        Com uma conta, os teus favoritos ficam guardados e disponíveis em qualquer dispositivo.
-      </p>
+      {view !== 'reset' && (
+        <p className={styles.intro}>
+          Com uma conta, os teus favoritos ficam guardados e disponíveis em qualquer dispositivo.
+        </p>
+      )}
 
-      {/* key = mode: ao alternar entre entrar e criar conta, o formulário recomeça limpo (sem erros antigos). */}
-      <AuthForm
-        key={mode}
-        mode={mode}
-        pending={pending}
-        error={error}
-        onSubmit={(credentials) => void handleSubmit(credentials)}
-        onToggleMode={() => {
-          setMode(mode === 'signIn' ? 'signUp' : 'signIn');
-          setError(null);
-        }}
-      />
+      {view === 'reset' ? (
+        <ResetPasswordForm
+          pending={resetPending}
+          sent={resetSent}
+          error={resetError}
+          onSubmit={(email) => void handleResetSubmit(email)}
+          onBackToSignIn={backToSignIn}
+        />
+      ) : (
+        // key = view: ao alternar entre entrar e criar conta, o formulário recomeça limpo (sem erros antigos).
+        <AuthForm
+          key={view}
+          mode={view}
+          pending={pending}
+          error={error}
+          onSubmit={(credentials) => void handleSubmit(credentials)}
+          onToggleMode={() => {
+            setView(view === 'signIn' ? 'signUp' : 'signIn');
+            setError(null);
+          }}
+          onForgotPassword={() => setView('reset')}
+        />
+      )}
     </section>
   );
 }

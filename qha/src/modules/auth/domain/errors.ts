@@ -1,6 +1,7 @@
 /** Erros de autenticação já "traduzidos": a UI nunca vê códigos de um fornecedor específico. */
 export type AuthErrorCode =
   | 'invalid-credentials'
+  | 'wrong-current-password'
   | 'email-in-use'
   | 'weak-password'
   | 'invalid-email'
@@ -20,6 +21,7 @@ export class AuthError extends Error {
 
 const MESSAGES: Record<AuthErrorCode, string> = {
   'invalid-credentials': 'Email ou palavra-passe incorretos.',
+  'wrong-current-password': 'A palavra-passe atual está incorreta.',
   'email-in-use': 'Já existe uma conta com este email. Tenta entrar.',
   'weak-password': 'A palavra-passe é demasiado fraca. Usa pelo menos 6 caracteres.',
   'invalid-email': 'O email não é válido.',

@@ -1,4 +1,4 @@
-name: PlsDontCopyTS
+name: CInCD
 
 on:
   push:
@@ -30,6 +30,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Lint
+        run: npm run test
 
       - name: Build (inclui verificação de tipos)
         run: npm run build
